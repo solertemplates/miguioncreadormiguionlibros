@@ -10,7 +10,8 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;font:16px system-ui,sans-serif;background:#f7f6fd;color:#222}
-header{background:var(--c);color:#fff;padding:16px;text-align:center}
+header{position:relative;background:var(--c);color:#fff;padding:16px;text-align:center}
+#lt{position:absolute;right:10px;top:10px;width:auto;margin:0;padding:6px 10px;font-size:12px;background:#fff;color:var(--c)}
 h1{margin:0;font-size:20px}
 main{max-width:640px;margin:auto;padding:12px}
 section{background:#fff;border:1px solid var(--b);border-radius:14px;padding:14px;margin-bottom:14px}
@@ -18,6 +19,7 @@ h2{margin:0 0 8px;font-size:17px}
 label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
 input,select,textarea,button{font:inherit;width:100%;padding:10px;border:1px solid #ccc;border-radius:10px}
 input[type=range]{padding:0}
+input[type=checkbox]{width:auto}
 button{background:var(--c);color:#fff;border:0;font-weight:600;margin-top:8px}
 button.s{background:#eee;color:#333}
 .row{display:flex;gap:8px}.row>*{flex:1}
@@ -26,6 +28,7 @@ button.s{background:#eee;color:#333}
 .chips button.on{background:var(--c);color:#fff}
 .vals label{display:inline-block;font-weight:400;margin:4px 10px 4px 0}
 .vals input{width:auto}
+details{margin-top:8px}summary{font-weight:600;font-size:14px}
 .pg{border:1px solid var(--b);border-radius:12px;padding:10px;margin-top:10px}
 .pg p,#cpv p{font-size:13px;white-space:pre-wrap;margin:6px 0}
 .pg img{max-width:100%;border:1px solid #ddd;margin-top:6px}
@@ -36,19 +39,20 @@ button.s{background:#eee;color:#333}
 .cv .s1{left:8%}.cv .s2{right:8%}
 .cv .cr{bottom:6%;left:8%;right:8%;font-size:10px;font-weight:600;text-shadow:0 0 4px #fff}
 #pr{display:none}
-@media print{body>*:not(#pr){display:none!important}#pr{display:block}#pr img{display:block;width:100%;height:100vh;object-fit:contain;break-after:page}}
+@media print{html,body{margin:0;background:#fff}body>*:not(#pr){display:none!important}#pr{display:block}#pr div{break-after:page;overflow:hidden}#pr img{display:block;width:100%;height:100%;object-fit:contain}}
 </style>
 </head>
 <body>
-<header><h1>Mi creador de libros</h1><small>Diseña tu próximo libro para colorear</small></header>
+<header><button id="lt">Limpiar todo</button><h1>Mi creador de libros</h1><small>Diseña tu próximo libro para colorear</small></header>
 <main>
 <section><h2>1 · Datos del libro</h2>
 <label>Idioma del libro</label><div class="chips" id="gl"></div>
 <label>¿Dónde lo vas a vender?</label><div class="chips" id="gs"></div>
-<div class="row" id="cwh" hidden><div><label>Ancho (px)</label><input id="cw" type="number" value="2700"></div><div><label>Alto (px)</label><input id="ch" type="number" value="2025"></div></div>
+<div class="row" id="cwh" hidden><div><label>Ancho (pulgadas)</label><input id="ow" type="number" step="0.01" value="8.5"></div><div><label>Alto (pulgadas)</label><input id="oh" type="number" step="0.01" value="11"></div></div>
 <label>Edad</label><div class="chips" id="ga"></div>
 <label>Tema (busca o escribe tu historia)</label>
-<input id="tema" placeholder="Dinosaurios, princesas, historia de Zacarías…"><div id="tm"></div>
+<input id="tema" placeholder="Dinosaurios, robots, historia de Zacarías…"><div id="tm"></div>
+<small>Evita marcas (Transformers, Disney…): pueden retirarte el libro.</small>
 <label>Título</label>
 <button class="s" id="bt">Sugerir títulos únicos</button><div class="chips" id="ts"></div>
 <input id="tit" placeholder="Título del libro" style="margin-top:8px">
@@ -58,14 +62,19 @@ button.s{background:#eee;color:#333}
 </section>
 <section><h2>2 · Reparto de páginas</h2><div id="sl"></div>
 <label>Valores (todos marcados)</label><div class="vals" id="vv"></div></section>
-<section><h2>3 · Clave de Gemini (opcional)</h2>
+<section><h2>3 · Aventuras y acciones</h2>
+<label><input type="checkbox" id="avon" checked> Mezclar personajes con vehículos, animales y acciones</label>
+<small>Todo viene marcado. Abre cada grupo para quitar lo que no quieras.</small>
+<div id="av"></div></section>
+<section><h2>4 · Clave de Gemini (opcional)</h2>
 <input id="gk" type="password" placeholder="Pega tu clave de Google AI Studio">
-<small>Se guarda solo en este teléfono. Nunca la pegues en GitHub.</small></section>
+<label>Modelo de Gemini</label><input id="gm" value="gemini-2.5-flash">
+<small>La clave se guarda solo en este teléfono. Nunca la pegues en GitHub. Si da error de modelo, cambia el nombre aquí.</small></section>
 <button id="go">Crear mi libro</button>
 <div id="out" hidden style="margin-top:14px">
-<section><h2>4 · Páginas del interior</h2><div id="pl"></div></section>
-<section><h2>5 · Portada y contraportada</h2><div id="cpv"></div></section>
-<section><h2>6 · Promocionar mi libro</h2>
+<section><h2>5 · Páginas del interior</h2><div id="pl"></div></section>
+<section><h2>6 · Portada y contraportada</h2><div id="cpv"></div></section>
+<section><h2>7 · Promocionar mi libro</h2>
 <div class="row"><div><label>Idioma</label><select id="pl2"><option>español</option><option>inglés</option></select></div>
 <div><label>Red</label><select id="rd"><option>Pinterest</option><option>Facebook</option><option>Instagram</option><option>TikTok</option><option>YouTube</option></select></div></div>
 <div class="row"><div><label>Estilo</label><select id="sty"><option>cercano y atractivo</option><option>elegante</option><option>directo y vendedor</option></select></div>
@@ -73,10 +82,10 @@ button.s{background:#eee;color:#333}
 <button id="pb">Crear texto</button>
 <textarea id="po" rows="8" style="margin-top:8px"></textarea>
 <button class="s" id="pcp">Copiar texto</button></section>
-<section><h2>7 · Exportar</h2>
-<label>Papel (si no es KDP)</label><select id="pap"><option>A4</option><option>Carta</option></select>
+<section><h2>8 · Exportar PDF</h2>
+<label>Papel (Etsy y Hotmart)</label><select id="pap"><option>Carta</option><option>A4</option></select>
 <button id="pdf">Imprimir / guardar PDF</button>
-<small>Solo entran las páginas a las que subiste dibujo. Guarda el PDF antes de cerrar: los dibujos no se conservan al recargar.</small></section>
+<small>KDP: solo las páginas del interior (la portada va aparte). Etsy, Hotmart y Otro: la portada va de primera página. Solo entran las páginas a las que subiste dibujo. En iPhone, pellizca la vista previa para abrirla como PDF y compartirla. Los dibujos no se conservan al recargar: guarda el PDF antes de cerrar.</small></section>
 </div>
 </main>
 <div id="pr"></div>
@@ -84,11 +93,14 @@ button.s{background:#eee;color:#333}
 const $=i=>document.getElementById(i),G={lang:'es',st:'KDP',age:0},P=[],C={};
 const L=(a,b)=>G.lang=='es'?a:b,lang=()=>L('español','inglés');
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const TM={"Animales":["Dinosaurios","Animales del mar","Animales de la granja","Gatitos y perritos","Mariposas y flores","Animales de la selva","Unicornios"],
 "Fantasía":["Princesas","Hadas","Dragones","Sirenas","Castillos mágicos"],
+"Robots y máquinas":["Robots","Robots gigantes","Robots que se transforman","Coches y camiones","Aviones y cohetes"],
 "Historias bíblicas":["Arca de Noé","David y Goliat","Daniel en el foso de los leones","Jonás y el gran pez","La Creación","El nacimiento de Jesús"],
 "Relax":["Mandalas","Flores","Paisajes","Patrones zen"],
-"Otros":["Vehículos","Espacio y astronautas","Navidad","Frutas y comida","Profesiones"]};
+"Otros":["Espacio y astronautas","Navidad","Frutas y comida","Profesiones"]};
+const BIB=TM["Historias bíblicas"],story=t=>BIB.includes(t)||/^(la |el )?(historia|story|relato|parábola)/i.test(t);
 const AGES=[["De 3 a 5 años","Ages 3-5","muy pocos elementos, formas enormes y simples, mucho espacio en blanco"],
 ["De 6 a 8 años","Ages 6-8","escenas claras con detalle moderado"],
 ["De 9 a 12 años","Ages 9-12","escenas detalladas con fondos elaborados"],
@@ -96,42 +108,52 @@ const AGES=[["De 3 a 5 años","Ages 3-5","muy pocos elementos, formas enormes y 
 ["Adultos (18-49)","Adults","muy detallado, patrones intrincados, relajante"],
 ["Mayores (50-80)","Ages 50+","trazos grandes y claros, espacios amplios y detalle medio, cómodo para la vista"]];
 const V=["Familia","Amor","Amistad","Compañerismo","Honestidad","Respeto","Gratitud","Generosidad","Paciencia","Humildad","Perdón","Valentía","Obediencia","Responsabilidad","Bondad","Fe","Esperanza","Compartir"];
-const SC=["{t} protagonista sonriendo en primer plano, fondo sencillo","{t} jugando con amigos","{t} explorando un paisaje","{t} celebrando una fiesta","{t} descubriendo un tesoro","{t} durmiendo bajo las estrellas","{t} en un día de lluvia con paraguas","{t} compartiendo comida con amigos","{t} en una gran aventura","{t} ayudando a un amigo","{t} bajo un árbol enorme","{t} volando un globo gigante"];
+const AV={"Vehículos":["conduciendo un jeep explorador","pilotando un cohete","montado en una bicicleta","navegando en un barquito","manejando un tren","manejando un tractor","manejando un camión de bomberos","montado en un monopatín"],
+"Animales para montar":["montando a caballo","montado en un elefante amigable","montando un pony","volando sobre un dragón amigable","montando un delfín"],
+"Acciones":["cocinando una comida","jugando con una pelota de fútbol","pescando","plantando un huerto","haciendo un picnic","pintando un cuadro","tocando la guitarra","bailando","tomando helado en la playa","volando un globo gigante","haciendo surf en una ola gigante"],
+"Escenas locas":["pescando en una nube","patinando con un pulpo","tocando la guitarra en un submarino","haciendo una pizza gigante","volando en un cohete de cartón","pintando una pared enorme","jugando a las cartas con un dragón","haciendo un muñeco de nieve en pleno verano"]};
+const SC=["Un personaje de «{t}» sonriendo en primer plano, fondo sencillo","Un personaje de «{t}» jugando con amigos","Un personaje de «{t}» explorando un paisaje","Un personaje de «{t}» celebrando una fiesta","Un personaje de «{t}» descubriendo un tesoro","Un personaje de «{t}» durmiendo bajo las estrellas","Un personaje de «{t}» en un día de lluvia con paraguas","Un personaje de «{t}» compartiendo comida con amigos","Un personaje de «{t}» en una gran aventura","Un personaje de «{t}» ayudando a un amigo"];
 const DR=[["Dibuja tu personaje favorito","Draw your favorite character"],["Dibuja tu propia aventura","Draw your own adventure"],["Dibuja lo que más te gustó","Draw what you liked most"],["Dibuja a tu familia","Draw your family"],["Inventa un personaje nuevo","Invent a new character"]];
 const AC=["un laberinto","unir los puntos del 1 al 20","encontrar 5 diferencias entre dos dibujos","una sopa de letras con palabras del tema","encontrar y rodear objetos escondidos","completar el dibujo simétrico"];
-const TP=["Colorear","Dibujar libre","Actividad","Valores"],SZ={Etsy:[2700,2025],Hotmart:[1200,1200],Otro:[1000,1000]};
+const TP=["Colorear","Dibujar libre","Actividad","Valores"];
 
 function chips(id,o,k,cb){const d=$(id);d.innerHTML='';o.forEach(([v,t])=>{const b=document.createElement('button');b.textContent=t;b.className=G[k]==v?'on':'';b.onclick=()=>{G[k]=v;[...d.children].forEach(x=>x.className='');b.className='on';cb&&cb()};d.append(b)})}
-chips('gl',[['es','Español'],['en','English']],'lang');
-chips('gs',[['KDP','KDP'],['Etsy','Etsy'],['Hotmart','Hotmart'],['Otro','Otro']],'st',()=>{const k=G.st=='KDP';$('cwh').hidden=k;if(!k)[$('cw').value,$('ch').value]=SZ[G.st];P.length&&cover()});
-chips('ga',AGES.map((a,i)=>[i,a[0]]),'age');
+chips('gl',[['es','Español'],['en','English']],'lang',()=>P.length&&cover());
+chips('gs',[['KDP','KDP'],['Etsy','Etsy'],['Hotmart','Hotmart'],['Otro','Otro']],'st',()=>{$('cwh').hidden=G.st!='Otro';P.length&&cover()});
+chips('ga',AGES.map((a,i)=>[i,a[0]]),'age',()=>P.length&&cover());
+['ow','oh'].forEach(i=>$(i).onchange=()=>P.length&&cover());
 
 function th(){const q=$('tema').value.toLowerCase(),d=$('tm');d.innerHTML='';for(const c in TM){const f=TM[c].filter(x=>x.toLowerCase().includes(q));if(!f.length)continue;const h=document.createElement('label');h.textContent=c;d.append(h);const w=document.createElement('div');w.className='chips';f.forEach(x=>{const b=document.createElement('button');b.textContent=x;b.onclick=()=>{$('tema').value=x;th()};w.append(b)});d.append(w)}}
 $('tema').oninput=th;th();
 
-$('bt').onclick=()=>{const t=$('tema').value.trim()||'…',a=L([`Garabatos de ${t}`,`Pinta tu mundo de ${t}`,`El secreto de ${t}`,`${t} sin límites`,`Colorín colorado: ${t}`,`Magia, lápices y ${t}`,`Atrévete con ${t}`,`Tu rincón de ${t}`,`Aventuras de lápiz: ${t}`],[`Doodles of ${t}`,`Color Your World of ${t}`,`The Secret of ${t}`,`${t} Without Limits`,`Crayons, Magic & ${t}`,`Dare to Color: ${t}`,`Your Little Corner of ${t}`,`Pencil Adventures: ${t}`]).sort(()=>Math.random()-.5).slice(0,5),d=$('ts');d.innerHTML='';a.forEach(x=>{const e=document.createElement('button');e.textContent=x;e.onclick=()=>$('tit').value=x;d.append(e)})};
+$('bt').onclick=()=>{const t=$('tema').value.trim()||'…',a=L([`Garabatos de ${t}`,`Pinta tu mundo de ${t}`,`El secreto de ${t}`,`${t} sin límites`,`Colorín colorado: ${t}`,`Magia, lápices y ${t}`,`Atrévete con ${t}`,`Tu rincón de ${t}`,`Aventuras de lápiz: ${t}`],[`Doodles of ${t}`,`Color Your World of ${t}`,`The Secret of ${t}`,`${t} Without Limits`,`Crayons, Magic & ${t}`,`Dare to Color: ${t}`,`Your Little Corner of ${t}`,`Pencil Adventures: ${t}`]),d=$('ts');d.innerHTML='';shuf(a).slice(0,5).forEach(x=>{const e=document.createElement('button');e.textContent=x;e.onclick=()=>$('tit').value=x;d.append(e)})};
 
 [['pc','Colorear',50],['pd','Dibujar libre',10],['pa','Actividades',20],['pv','Valores',20]].forEach(([i,t,v])=>{$('sl').insertAdjacentHTML('beforeend',`<label>${t}: <b id="v${i}">${v}</b>%</label><input type="range" id="${i}" min="0" max="100" value="${v}">`);$(i).oninput=()=>$('v'+i).textContent=$(i).value});
 $('vv').innerHTML=V.map(v=>`<label><input type="checkbox" checked value="${v}"> ${v}</label>`).join('');
-try{$('gk').value=localStorage.gk||'';$('gk').onchange=()=>localStorage.gk=$('gk').value}catch(e){}
+$('av').innerHTML=Object.entries(AV).map(([g,a])=>`<details><summary>${g} (${a.length})</summary><div class="vals">${a.map(x=>`<label><input type="checkbox" class="av" checked value="${x}"> ${x}</label>`).join('')}</div></details>`).join('');
+try{$('gk').value=localStorage.gk||'';$('gm').value=localStorage.gm||$('gm').value;$('gk').onchange=()=>localStorage.gk=$('gk').value;$('gm').onchange=()=>localStorage.gm=$('gm').value}catch(e){}
 
-const gem=async p=>{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':$('gk').value.trim()},body:JSON.stringify({contents:[{parts:[{text:p}]}]})});const j=await r.json();if(!r.ok)throw 0;return j.candidates[0].content.parts[0].text};
+const gem=async(p,j)=>{const m=$('gm').value.trim()||'gemini-2.5-flash';const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':$('gk').value.trim()},body:JSON.stringify({contents:[{parts:[{text:p}]}],...(j?{generationConfig:{responseMimeType:'application/json'}}:{})})});const d=await r.json();if(!r.ok)throw new Error(d.error&&d.error.message||r.status);return d.candidates[0].content.parts[0].text};
 const copy=async(t,b)=>{try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}const o=b.textContent;b.textContent='¡Copiado!';setTimeout(()=>b.textContent=o,1200)};
 const ft=()=>{const f=$('fin').value.trim();return $('tit').value.trim()+(f?' '+f:'')};
-const base=()=>`Página para colorear en blanco y negro, edad: ${AGES[G.age][0]}, estilo: ${AGES[G.age][2]}. Dibujos grandes, líneas negras gruesas y limpias, sin sombras, sin grises, sin rellenos, fondo blanco, formato vertical.`;
+const base=()=>`Página para colorear en blanco y negro, edad: ${AGES[G.age][0]}, estilo: ${AGES[G.age][2]}. Una sola ilustración grande, líneas negras gruesas y limpias, sin sombras, sin grises, sin rellenos. SIN marco, sin borde, sin recuadro y sin líneas alrededor: dibujo libre sobre fondo blanco liso que llega hasta los bordes. Formato vertical 8,5 × 11.`;
 
 function counts(n){const r=['pc','pd','pa','pv'].map(i=>+$(i).value),s=r.reduce((a,b)=>a+b)||1,c=r.map(x=>Math.floor(x*n/s));let k=0;while(c.reduce((a,b)=>a+b)<n)c[k++%4]++;return c}
 function order(c){const a=[];c.forEach((m,k)=>{for(let j=0;j<m;j++)a.push({k,p:(j+.5)/m})});return a.sort((x,y)=>x.p-y.p||x.k-y.k)}
 
-function dims(){const n=+$('np').value||50;if(G.st=='KDP'){const sp=n*.002252,w=17+sp+.25;return{size:'Formato vertical 8,5 × 11 in, con 0,125 in de sangrado.',txt:`KDP · portada completa (contra + lomo + frente): ${w.toFixed(3)} × 11,25 in (${Math.round(w*300)} × 3375 px a 300 ppp). Lomo (papel blanco): ${sp.toFixed(3)} in${n>=79?'':', sin texto porque tiene menos de 79 páginas'}. Interior: 8,625 × 11,25 in con sangrado. Arma la portada completa en Canva o con la plantilla de KDP usando estas medidas.`}}return{size:`Formato ${$('cw').value} × ${$('ch').value} px.`,txt:`${G.st} · imagen de portada: ${$('cw').value} × ${$('ch').value} px (sin sangrado ni lomo).`}}
+function dims(){const n=+$('np').value||50,s=G.st,px=v=>Math.round(v*300);
+if(s=='KDP'){const sp=n*.002252,w=17+sp+.25;return{size:'Formato vertical, proporción 8,5 × 11, ilustración a sangre completa.',txt:`KDP · portada completa (contraportada + lomo + portada): ${w.toFixed(3)} × 11,25 in (${px(w)} × 3375 px a 300 ppp). Lomo: ${sp.toFixed(3)} in${n>=79?'':' (sin texto: menos de 79 páginas)'}. Interior con sangrado: 8,625 × 11,25 in. Código de barras: 2 × 1,2 in abajo a la derecha de la contraportada (lo pone KDP). Para el lomo exacto, baja la plantilla en la calculadora de KDP.`}}
+if(s=='Etsy')return{size:'Formato vertical 8,5 × 11 in (carta).',txt:`Etsy · libro: 8,5 × 11 in (carta) y opcional A4 (8,27 × 11,69 in), sin sangrado ni lomo. Foto del anuncio: 2700 × 2025 px (9 × 6,75 in a 300 ppp), mínimo 2000 px en el lado corto.`};
+if(s=='Hotmart')return{size:'Formato vertical 8,5 × 11 in (carta).',txt:`Hotmart · libro: 8,5 × 11 in o A4, sin sangrado ni lomo. Imagen del producto: 1080 × 1080 px (3,6 × 3,6 in) según tutoriales; Hotmart prefiere 600 × 600 px, JPG/PNG/GIF y poco peso (menos de 2 MB para ir seguro). Confírmalo en su pantalla al subirla.`};
+const w=+$('ow').value||8.5,h=+$('oh').value||11;return{size:`Formato ${w} × ${h} in.`,txt:`Otro · ${w} × ${h} in (${px(w)} × ${px(h)} px a 300 ppp).`}}
 
 function render(){$('pl').innerHTML=P.map((p,i)=>`<div class="pg"><b>Página ${i+1} · ${p.tipo}</b><p>${esc(p.tx)}</p><button class="s" data-c="${i}">Copiar prompt</button><label>Subir dibujo</label><input type="file" accept="image/*" data-i="${i}"><img ${p.img?`src="${p.img}"`:'hidden'}></div>`).join('');cover()}
 $('pl').onclick=e=>{const i=e.target.dataset.c;if(i!=null)copy(P[i].tx,e.target)};
 $('pl').onchange=e=>{const i=e.target.dataset.i;if(i!=null&&e.target.files[0]){P[i].img=URL.createObjectURL(e.target.files[0]);const m=e.target.nextElementSibling;m.src=P[i].img;m.hidden=false}};
 
-function cover(){const n=P.length,a=AGES[G.age],cr=L('Creado por ','Created by ')+$('au').value,dm=dims(),t=ft(),tm=$('tema').value,pg=L(`${n} páginas para colorear`,`${n} coloring pages`),ag=L(a[0],a[1]);
-C.f=`Portada a todo color de un libro para colorear titulado «${t}». Colores brillantes y vivos, estilo lindo, llamativo y de tendencia, de los que se vuelven virales. En primer plano, 2 o 3 personajes de «${tm}» coloreando hojas inclinadas que muestran dibujos en blanco y negro como los del interior. Título grande y legible. Dos sellos visibles pero pequeños: «${pg}» y «${ag}». Crédito pequeño abajo: «${cr}». Todo el texto y los sellos dentro de la zona segura, lejos del borde. Texto de la imagen en ${lang()}. ${dm.size}`;
-C.b=`Contraportada a todo color, mismo estilo que la portada. Un texto de venta breve en ${lang()} (2 o 3 líneas) y 3 mini ilustraciones en blanco y negro del interior. NO dibujes código de barras ni recuadro blanco que lo simule: deja libre la esquina inferior derecha (KDP lo coloca). Texto dentro de la zona segura. ${dm.size}`;
+function cover(){const n=P.length,a=AGES[G.age],cr=L('Creado por ','Created by ')+$('au').value,dm=dims(),t=ft(),tm=$('tema').value,pg=L(`${n} páginas para colorear`,`${n} coloring pages`),ag=L(a[0],a[1]),ex=P.filter(p=>p.sc).slice(0,3).map(p=>p.sc).join('; ');
+C.f=`Portada a todo color de un libro para colorear titulado «${t}». Colores muy brillantes y vivos, estilo lindo, llamativo y de tendencia, de los que se vuelven virales y entran por los ojos. En primer plano, 2 o 3 personajes de «${tm}» sonrientes que están coloreando hojas inclinadas; esas hojas muestran en blanco y negro (solo líneas, sin color) dibujos de escenas reales del interior del libro${ex?`, por ejemplo: ${ex}`:''}. Título grande y legible. Dos sellos visibles pero pequeños: «${pg}» y «${ag}». Crédito pequeño abajo: «${cr}». Todo el texto y los sellos dentro de la zona segura, lejos del borde. Sin marcos ni bordes blancos. Texto de la imagen en ${lang()}. ${dm.size}`;
+C.b=`Contraportada a todo color, mismo estilo que la portada. Un texto de venta breve en ${lang()} (2 o 3 líneas) y 3 mini ilustraciones en blanco y negro del interior. NO dibujes código de barras ni recuadro blanco que lo simule: deja libre la esquina inferior derecha (KDP lo coloca). Texto dentro de la zona segura. Sin marcos. ${dm.size}`;
 const blk=(h,k)=>`<b>${h}</b><p>${esc(C[k])}</p><button class="s" data-k="${k}">Copiar prompt</button><label>Subir imagen</label><input type="file" accept="image/*" data-k="${k}">`;
 $('cpv').innerHTML=`<p><b>${esc(dm.txt)}</b></p>${blk('Prompt de portada','f')}<div class="cv" style="background-image:url('${C.fi||''}')"><div class="a">${esc(t)}</div><div class="s1">${esc(pg)}</div><div class="s2">${esc(ag)}</div><div class="cr">${esc(cr)}</div></div>${blk('Prompt de contraportada','b')}${C.bi?`<img src="${C.bi}" style="max-width:100%;margin-top:8px">`:''}`}
 $('cpv').onclick=e=>{const k=e.target.dataset.k;if(k&&e.target.tagName=='BUTTON')copy(C[k],e.target)};
@@ -142,28 +164,40 @@ $('go').onclick=async()=>{const b=$('go'),t=$('tema').value.trim(),n=Math.max(20
 if(!t){alert('Escribe o elige un tema');return}
 $('np').value=n;if(!$('tit').value.trim())$('tit').value=t;
 b.disabled=true;b.textContent='Creando…';
-const c=counts(n),vs=[...document.querySelectorAll('#vv input:checked')].map(x=>x.value);let sc=[];
-if($('gk').value.trim()&&c[0]){try{const r=await gem(`Divide el tema o historia «${t}» en exactamente ${c[0]} escenas distintas para un libro de colorear (edad: ${AGES[G.age][0]}). Responde SOLO con un arreglo JSON de ${c[0]} textos cortos en español.`);sc=JSON.parse(r.replace(/`{3}(json)?/g,'').trim())}catch(e){alert('Gemini no respondió; uso plantillas.')}}
+try{
+const c=counts(n),vs=[...document.querySelectorAll('#vv input:checked')].map(x=>x.value),st=story(t),nm=TM.Relax.includes(t),on=$('avon').checked&&!st&&!nm;
+const av=on?shuf([...document.querySelectorAll('.av:checked')].map(x=>x.value)):[];let sc=[];
+if($('gk').value.trim()&&c[0]){try{const q=st?`Divide la historia «${t}» en exactamente ${c[0]} escenas visuales en orden cronológico para un libro de colorear (edad: ${AGES[G.age][0]}). Responde SOLO con un arreglo JSON de ${c[0]} textos cortos en español, cada uno describiendo una escena dibujable.`:`Inventa exactamente ${c[0]} escenas distintas, divertidas y variadas para un libro de colorear sobre «${t}» (edad: ${AGES[G.age][0]}).${on?` Mezcla personajes del tema con vehículos, animales para montar y acciones locas como: ${shuf(av).slice(0,10).join(', ')}.`:''} Responde SOLO con un arreglo JSON de ${c[0]} textos cortos en español.`;sc=JSON.parse((await gem(q,1)).replace(/`{3}(json)?/g,'').trim())}catch(e){alert('Gemini no respondió ('+e.message+'). Uso las plantillas.')}}
 const i=[0,0,0,0];P.length=0;
-order(c).forEach(({k})=>{const j=i[k]++;let tx;
-if(k==0)tx=`${base()} Escena: ${sc[j]||SC[j%SC.length].replace('{t}',t)}.`;
-else if(k==1)tx=`Página casi vacía con un marco decorativo simple y mucho espacio blanco para dibujar. Escribe arriba, en ${lang()}, la consigna: «${DR[j%5][G.lang=='es'?0:1]}». Líneas negras gruesas, sin sombras ni grises.`;
-else if(k==2)tx=`${base()} Actividad: ${AC[j%6]} sobre «${t}», fácil de resolver para esa edad. Instrucciones breves en ${lang()}.`;
+order(c).forEach(({k})=>{const j=i[k]++;let tx,s;
+if(k==0){s=sc[j]||(st?`Momento ${j+1} de ${c[0]} de la historia «${t}», en orden cronológico`:nm?`Diseño de «${t}» con patrones simétricos, variante ${j+1}`:av.length?`Un personaje típico de «${t}» ${av[j%av.length]}, en un escenario de «${t}»`:SC[j%SC.length].replace('{t}',t));tx=`${base()} Escena: ${s}.`}
+else if(k==1)tx=`Página blanca casi vacía, sin marco ni recuadro. Arriba, en ${lang()}, la consigna «${DR[j%5][G.lang=='es'?0:1]}» en letras grandes y huecas, y una pequeña ilustración de ejemplo en una esquina. Líneas negras gruesas, sin sombras ni grises, fondo blanco liso.`;
+else if(k==2)tx=`${base()} Actividad: ${AC[j%AC.length]} sobre «${t}», fácil de resolver para esa edad. Instrucciones breves en ${lang()}.`;
 else tx=`${base()} Valor: «${vs.length?vs[j%vs.length]:'Amor'}». Ilustración de «${t}» que represente ese valor y una frase corta en ${lang()} con letras grandes y huecas para colorear.`;
-P.push({tipo:TP[k],tx,img:null})});
-render();$('out').hidden=false;b.disabled=false;b.textContent='Crear mi libro de nuevo';$('out').scrollIntoView({behavior:'smooth'})};
+P.push({tipo:TP[k],tx,sc:k==0?s:null,img:null})});
+render();$('out').hidden=false;b.textContent='Crear mi libro de nuevo';$('out').scrollIntoView({behavior:'smooth'})
+}finally{b.disabled=false}};
 
 $('pb').onclick=async()=>{if(!P.length){alert('Primero crea tu libro');return}
 const q=`Escribe en ${$('pl2').value} una publicación para ${$('rd').value} para promocionar mi libro para colorear «${ft()}» (tema: ${$('tema').value}, ${AGES[G.age][0]}, ${P.length} páginas, a la venta en ${G.st}). Estilo: ${$('sty').value}. Longitud: ${$('lg').value}. Incluye un gancho inicial, la descripción y hashtags o etiquetas adecuados para esa red, y termina invitando a conseguirlo.`;
 $('po').value=q;
-if($('gk').value.trim()){$('pb').textContent='Escribiendo…';try{$('po').value=await gem(q)}catch(e){alert('Gemini falló: te dejé el prompt para pegarlo a mano.')}$('pb').textContent='Crear texto'}};
+if($('gk').value.trim()){$('pb').textContent='Escribiendo…';try{$('po').value=await gem(q)}catch(e){alert('Gemini falló ('+e.message+'): te dejé el prompt para pegarlo a mano.')}$('pb').textContent='Crear texto'}};
 $('pcp').onclick=e=>copy($('po').value,e.target);
 
-$('pdf').onclick=()=>{const sz=G.st=='KDP'?'8.625in 11.25in':($('pap').value=='A4'?'A4':'8.5in 11in');
-$('ps').textContent=`@page{size:${sz};margin:0}`;
-$('pr').innerHTML=P.filter(p=>p.img).map(p=>`<img src="${p.img}">`).join('');
-if(!$('pr').children.length){alert('Sube al menos un dibujo');return}
+$('pdf').onclick=()=>{const s=G.st;let W,H;
+if(s=='KDP'){W='8.625in';H='11.25in'}else if(s=='Otro'){W=($('ow').value||8.5)+'in';H=($('oh').value||11)+'in'}else if($('pap').value=='A4'){W='210mm';H='297mm'}else{W='8.5in';H='11in'}
+const im=(s!='KDP'&&C.fi?[C.fi]:[]).concat(P.filter(p=>p.img).map(p=>p.img));
+if(!im.length){alert('Sube al menos un dibujo');return}
+$('ps').textContent=`@page{size:${W} ${H};margin:0}#pr div{width:${W};height:${H}}`;
+$('pr').innerHTML=im.map(u=>`<div><img src="${u}"></div>`).join('');
 setTimeout(()=>print(),200)};
+
+$('lt').onclick=()=>{if(!confirm('¿Borrar tema, título, páginas y prompts? La clave de Gemini se queda guardada.'))return;
+['tema','tit','fin','po'].forEach(i=>$(i).value='');$('np').value=50;
+[['pc',50],['pd',10],['pa',20],['pv',20]].forEach(([i,v])=>{$(i).value=v;$('v'+i).textContent=v});
+document.querySelectorAll('#vv input,.av,#avon').forEach(x=>x.checked=true);
+P.length=0;Object.keys(C).forEach(k=>delete C[k]);
+['ts','pl','cpv'].forEach(i=>$(i).innerHTML='');$('out').hidden=true;th();$('go').textContent='Crear mi libro';scrollTo(0,0)};
 </script>
 </body>
 </html>
