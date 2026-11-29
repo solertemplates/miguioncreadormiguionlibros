@@ -104,8 +104,8 @@ const BIB=TM["Historias bíblicas"],story=t=>BIB.includes(t)||/^(la |el )?(histo
 const AGES=[["De 3 a 5 años","Ages 3-5","muy pocos elementos, formas enormes y simples, mucho espacio en blanco"],
 ["De 6 a 8 años","Ages 6-8","escenas claras con detalle moderado"],
 ["De 9 a 12 años","Ages 9-12","escenas detalladas con fondos elaborados"],
-["Adolescentes","Teens","diseños estilizados y detallados, estilo cómic"],
-["Adultos (18-49)","Adults","muy detallado, patrones intrincados, relajante"],
+["Adolescentes","Teens","diseños estilizados estilo cómic, detalle medio, zonas grandes y abiertas"],
+["Adultos (18-49)","Adults","detalle medio, líneas de grosor medio, entre 15 y 30 zonas grandes y abiertas, nada de líneas finísimas ni patrones apretados, relajante"],
 ["Mayores (50-80)","Ages 50+","trazos grandes y claros, espacios amplios y detalle medio, cómodo para la vista"]];
 const V=["Familia","Amor","Amistad","Compañerismo","Honestidad","Respeto","Gratitud","Generosidad","Paciencia","Humildad","Perdón","Valentía","Obediencia","Responsabilidad","Bondad","Fe","Esperanza","Compartir"];
 const AV={"Vehículos":["conduciendo un jeep explorador","pilotando un cohete","montado en una bicicleta","navegando en un barquito","manejando un tren","manejando un tractor","manejando un camión de bomberos","montado en un monopatín"],
@@ -136,7 +136,7 @@ try{$('gk').value=localStorage.gk||'';$('gm').value=localStorage.gm||$('gm').val
 const gem=async(p,j)=>{const m=$('gm').value.trim()||'gemini-2.5-flash';const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':$('gk').value.trim()},body:JSON.stringify({contents:[{parts:[{text:p}]}],...(j?{generationConfig:{responseMimeType:'application/json'}}:{})})});const d=await r.json();if(!r.ok)throw new Error(d.error&&d.error.message||r.status);return d.candidates[0].content.parts[0].text};
 const copy=async(t,b)=>{try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}const o=b.textContent;b.textContent='¡Copiado!';setTimeout(()=>b.textContent=o,1200)};
 const ft=()=>{const f=$('fin').value.trim();return $('tit').value.trim()+(f?' '+f:'')};
-const base=()=>`Página para colorear en blanco y negro, edad: ${AGES[G.age][0]}, estilo: ${AGES[G.age][2]}. Una sola ilustración grande, líneas negras gruesas y limpias, sin sombras, sin grises, sin rellenos. SIN marco, sin borde, sin recuadro y sin líneas alrededor: dibujo libre sobre fondo blanco liso que llega hasta los bordes. Formato vertical 8,5 × 11.`;
+const base=()=>`Página para colorear en blanco y negro, edad: ${AGES[G.age][0]}, estilo: ${AGES[G.age][2]}. Una sola ilustración grande, líneas negras gruesas y limpias, sin sombras, sin grises, sin rellenos. Solo contornos limpios de grosor medio-grueso: sin sombreado, sin tramas, sin rayado, sin puntillismo y sin zonas rellenas de negro; espacios blancos amplios y abiertos dentro de cada forma para poder colorear; nada de líneas finísimas ni apretadas. SIN marco, sin borde, sin recuadro y sin líneas alrededor: dibujo libre sobre fondo blanco liso que llega hasta los bordes. Formato vertical 8,5 × 11.`;
 
 function counts(n){const r=['pc','pd','pa','pv'].map(i=>+$(i).value),s=r.reduce((a,b)=>a+b)||1,c=r.map(x=>Math.floor(x*n/s));let k=0;while(c.reduce((a,b)=>a+b)<n)c[k++%4]++;return c}
 function order(c){const a=[];c.forEach((m,k)=>{for(let j=0;j<m;j++)a.push({k,p:(j+.5)/m})});return a.sort((x,y)=>x.p-y.p||x.k-y.k)}
